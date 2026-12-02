@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block cim %}Alkatrészek{% endblock %}
+{% block tartalom %}
+<div class="fejlec">
+  <div><h1>Alkatrészek</h1><p class="al" style="margin:0">{{ talalatok|length }} találat</p></div>
+  <a class="gomb" href="{{ url_for('alkatresz_uj') }}">+ Új alkatrész</a>
+</div>
+<div class="panel">
+  <form class="sor" method="get">
+    <div style="flex:2;min-width:200px"><label>Keresés</label>
+      <input type="text" name="q" value="{{ f.q }}" placeholder="Cikkszám, megnevezés vagy gyártó"></div>
+    <div style="flex:1;min-width:150px"><label>Kategória</label>
+      <select name="kategoria"><option value="">Mind</option>
+        {% for k in kategoriak %}<option value="{{ k.id }}" {{ 'selected' if f.kategoria == k.id|string }}>{{ k.nev }}</option>{% endfor %}
+      </select></div>
+    <div style="flex:1.3;min-width:180px"><label>Járműmodell</label>
+      <select name="modell"><option value="">Mind</option>
+        {% for m in modellek %}<option value="{{ m.id }}" {{ 'selected' if f.modell == m.id|string }}>{{ m.marka }} {{ m.modell }} ({{ m.evjarat_tol }}–{{ m.evjarat_ig or '' }})</option>{% endfor %}
+      </select></div>
+    <div><label style="font-weight:400"><input type="checkbox" name="alacsony" value="1" {{ 'checked' if f.alacsony }}> csak minimum alatti</label>
+      <label style="font-weight:400"><input type="checkbox" name="inaktiv" value="1" {{ 'checked' if f.inaktiv }}> inaktívak is</label></div>
+    <button class="gomb">Szűrés</button>
+  </form>
+</div>
+<div class="panel">
+  {% if talalatok %}
+  <table>
+    <tr><th>Cikkszám</th><th>Megnevezés</th><th>Kategória</th><th>Gyártó</th><th>Polc</th>
+        <th class="sz">Készlet</th><th class="sz">Eladási ár</th><th></th></tr>
+    {% for a in talalatok %}
+    <tr class="{{ 'inaktiv' if not a.aktiv }}">
+      <td><a href="{{ url_for('alkatresz_reszlet', alkatresz_id=a.id) }}"><b>{{ a.cikkszam }}</b></a></td>
+      <td>{{ a.nev }}</td><td>{{ a.kategoria_nev }}</td><td>{{ a.gyarto or '–' }}</td><td>{{ a.polchely or '–' }}</td>
+      <td class="sz">{{ a.keszlet }} db</td><td class="sz">{{ a.eladasi_ar|ft }}</td>
+      <td>{% if not a.aktiv %}<span class="cimke-b b-inaktiv">inaktív</span>
+          {% elif a.min_keszlet > 0 and a.keszlet <= a.min_keszlet %}<span class="cimke-b b-alacsony">rendelni</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="ures">Nincs a feltételeknek megfelelő alkatrész.</p>{% endif %}
+</div>
+{% endblock %}

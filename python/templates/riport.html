@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block cim %}Riportok{% endblock %}
+{% block tartalom %}
+<div class="fejlec">
+  <div><h1>Riportok</h1><p class="al" style="margin:0">Készletérték és rendelési javaslat</p></div>
+  <a class="gomb masod" href="{{ url_for('riport_csv') }}">Készletlista letöltése (CSV)</a>
+</div>
+<div class="racs k4" style="margin-bottom:18px">
+  <div class="mutato"><div class="cimke">Készletérték beszerzési áron</div><div class="ertek">{{ ossz.beszerzesi_ertek|ft }}</div></div>
+  <div class="mutato"><div class="cimke">Készletérték eladási áron</div><div class="ertek">{{ ossz.eladasi_ertek|ft }}</div></div>
+  <div class="mutato"><div class="cimke">Várható árrés</div><div class="ertek">{{ (ossz.eladasi_ertek - ossz.beszerzesi_ertek)|ft }}</div></div>
+  <div class="mutato fig"><div class="cimke">Rendelendő tételek</div><div class="ertek">{{ javaslat|length }}</div></div>
+</div>
+<div class="panel"><h2>Készletérték kategóriánként</h2>
+  {% set max_ertek = (kategoriak|map(attribute='ertek')|max) or 1 %}
+  <table><tr><th>Kategória</th><th class="sz">Cikkek</th><th class="sz">Darab</th><th class="sz">Érték</th><th style="width:30%"></th></tr>
+    {% for k in kategoriak %}
+    <tr><td>{{ k.nev }}</td><td class="sz">{{ k.tetelek }}</td><td class="sz">{{ k.darab }}</td><td class="sz">{{ k.ertek|ft }}</td>
+      <td><div class="sav"><i style="width:{{ (k.ertek * 100 / max_ertek)|round|int }}%"></i></div></td></tr>
+    {% endfor %}
+  </table>
+</div>
+<div class="panel"><h2>Rendelési javaslat beszállítónként</h2>
+  {% if javaslat %}
+  <table><tr><th>Beszállító</th><th>Cikkszám</th><th>Megnevezés</th><th class="sz">Készlet</th><th class="sz">Minimum</th><th class="sz">Javasolt rendelés</th></tr>
+    {% for a in javaslat %}
+    <tr><td>{{ a.beszallito_nev or '–' }}</td><td><a href="{{ url_for('alkatresz_reszlet', alkatresz_id=a.id) }}">{{ a.cikkszam }}</a></td>
+      <td>{{ a.nev }}</td><td class="sz">{{ a.keszlet }}</td><td class="sz">{{ a.min_keszlet }}</td><td class="sz"><b>{{ a.javasolt }} db</b></td></tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="ures">Nincs rendelendő tétel.</p>{% endif %}
+</div>
+{% endblock %}

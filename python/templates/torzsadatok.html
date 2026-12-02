@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block cim %}Kategóriák, modellek{% endblock %}
+{% block tartalom %}
+<h1>Kategóriák és járműmodellek</h1>
+<p class="al">Törzsadatok, amelyekre az alkatrészek hivatkoznak.</p>
+{% set admin = g.user.szerepkor == 'admin' %}
+<div class="racs k2">
+  <div>
+    <div class="panel"><h2>Kategóriák</h2>
+      <table><tr><th>Név</th><th>Leírás</th><th class="sz">Cikkek</th><th></th></tr>
+        {% for k in kategoriak %}
+        <tr><td><b>{{ k.nev }}</b></td><td>{{ k.leiras or '' }}</td><td class="sz">{{ k.tetelek }}</td>
+          <td>{% if admin %}<form method="post" action="{{ url_for('kategoria_torles', kid=k.id) }}"><button class="gomb masod kicsi">Töröl</button></form>{% endif %}</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+    {% if admin %}
+    <form method="post" class="panel"><h2>Új kategória</h2><input type="hidden" name="mit" value="kategoria">
+      <div class="mezo"><label>Név *</label><input type="text" name="nev"></div>
+      <div class="mezo"><label>Leírás</label><input type="text" name="leiras"></div>
+      <button class="gomb">Hozzáadás</button></form>
+    {% endif %}
+  </div>
+  <div>
+    <div class="panel"><h2>Járműmodellek</h2>
+      <table><tr><th>Márka, modell</th><th>Évjárat</th><th>Motor</th><th class="sz">Cikkek</th><th></th></tr>
+        {% for m in modellek %}
+        <tr><td><b>{{ m.marka }}</b> {{ m.modell }}</td><td>{{ m.evjarat_tol }}–{{ m.evjarat_ig or '' }}</td><td>{{ m.motor or '' }}</td>
+          <td class="sz">{{ m.tetelek }}</td>
+          <td>{% if admin %}<form method="post" action="{{ url_for('modell_torles', mid=m.id) }}"><button class="gomb masod kicsi">Töröl</button></form>{% endif %}</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+    {% if admin %}
+    <form method="post" class="panel"><h2>Új járműmodell</h2><input type="hidden" name="mit" value="modell">
+      <div class="mezok"><div class="mezo"><label>Márka *</label><input type="text" name="marka"></div>
+        <div class="mezo"><label>Modell *</label><input type="text" name="modell"></div>
+        <div class="mezo"><label>Évjárat tól *</label><input type="number" name="evjarat_tol"></div>
+        <div class="mezo"><label>Évjárat ig</label><input type="number" name="evjarat_ig"></div></div>
+      <div class="mezo"><label>Motor</label><input type="text" name="motor"></div>
+      <button class="gomb">Hozzáadás</button></form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

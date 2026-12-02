@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block cim %}Készletmozgás{% endblock %}
+{% block tartalom %}
+<h1>Készletmozgás rögzítése</h1>
+<p class="al">Bevételezés beszállítótól, kiadás munkalapra vagy leltár szerinti korrekció.</p>
+<form method="post" class="panel" style="max-width:640px">
+  <div class="mezo"><label>Alkatrész *</label>
+    <select name="alkatresz_id"><option value="">– válasszon –</option>
+      {% for a in alkatreszek %}<option value="{{ a.id }}" {{ 'selected' if adat.alkatresz_id|string == a.id|string }}>{{ a.cikkszam }} – {{ a.nev }} (készlet: {{ a.keszlet }} db)</option>{% endfor %}
+    </select></div>
+  <div class="mezok">
+    <div class="mezo"><label>Mozgás típusa *</label>
+      <select name="tipus">
+        {% for kod, nev in MOZGAS_TIPUSOK.items() %}<option value="{{ kod }}" {{ 'selected' if adat.tipus == kod }}>{{ nev }}</option>{% endfor %}
+      </select></div>
+    <div class="mezo"><label>Mennyiség (db) *</label><input type="number" name="mennyiseg" value="{{ adat.mennyiseg or '' }}" min="0"></div>
+  </div>
+  <p class="al" style="margin-top:-6px;font-size:13px">Leltárkorrekciónál a mennyiség a megszámolt tényleges készlet, és az indoklás kötelező.</p>
+  <div class="mezo"><label>Megjegyzés (szállítólevél / munkalap száma)</label>
+    <input type="text" name="megjegyzes" value="{{ adat.megjegyzes or '' }}"></div>
+  <button class="gomb">Rögzítés</button>
+</form>
+{% endblock %}

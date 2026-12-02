@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8"><title>Bejelentkezés – Autóalkatrész-nyilvántartó</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="belepes">
+  <div class="panel">
+    <div class="logo">Alkatrész<span style="color:#c2410c">Raktár</span></div>
+    <p class="al">Autóalkatrész-nyilvántartó rendszer</p>
+    {% for kat, szoveg in get_flashed_messages(with_categories=true) %}
+      <div class="uzenet {{ kat }}">{{ szoveg }}</div>
+    {% endfor %}
+    <form method="post">
+      <div class="mezo"><label for="fn">Felhasználónév</label>
+        <input type="text" id="fn" name="felhasznalonev" value="{{ request.form.felhasznalonev }}" autofocus></div>
+      <div class="mezo"><label for="j">Jelszó</label>
+        <input type="password" id="j" name="jelszo"></div>
+      <button class="gomb" style="width:100%">Belépés</button>
+    </form>
+  </div>
+</div>
+</body>
+</html>

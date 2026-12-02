@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block cim %}Beszállítók{% endblock %}
+{% block tartalom %}
+<h1>Beszállítók</h1>
+<p class="al">A beszállítók rögzítése és módosítása adminisztrátori jogosultsághoz kötött.</p>
+<div class="panel">
+  <table>
+    <tr><th>Név</th><th>Telefon</th><th>E-mail</th><th>Cím</th><th class="sz">Cikkek</th><th></th></tr>
+    {% for b in sorok %}
+    <tr><td><b>{{ b.nev }}</b></td><td>{{ b.telefon or '' }}</td><td>{{ b.email or '' }}</td><td>{{ b.cim or '' }}</td>
+        <td class="sz">{{ b.tetelek }}</td>
+        <td>{% if g.user.szerepkor == 'admin' %}<div class="muveletek">
+          <a class="gomb masod kicsi" href="{{ url_for('beszallito_lista', szerk=b.id) }}">Szerkeszt</a>
+          <form method="post" action="{{ url_for('beszallito_torles', bid=b.id) }}"><button class="gomb masod kicsi">Töröl</button></form>
+        </div>{% endif %}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% if g.user.szerepkor == 'admin' %}
+<form method="post" class="panel" style="max-width:720px">
+  <h2>{{ 'Beszállító módosítása' if adat.id else 'Új beszállító' }}</h2>
+  <input type="hidden" name="id" value="{{ adat.id or '' }}">
+  <div class="mezok">
+    <div class="mezo"><label>Név *</label><input type="text" name="nev" value="{{ adat.nev or '' }}"></div>
+    <div class="mezo"><label>Telefon</label><input type="text" name="telefon" value="{{ adat.telefon or '' }}"></div>
+    <div class="mezo"><label>E-mail</label><input type="text" name="email" value="{{ adat.email or '' }}"></div>
+    <div class="mezo"><label>Cím</label><input type="text" name="cim" value="{{ adat.cim or '' }}"></div>
+  </div>
+  <button class="gomb">Mentés</button>
+</form>
+{% endif %}
+{% endblock %}

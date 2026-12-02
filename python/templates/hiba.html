@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block cim %}Hiba {{ kod }}{% endblock %}
+{% block tartalom %}
+<h1>Hiba ({{ kod }})</h1>
+<p class="al">{{ uzenet }}</p>
+<a class="gomb masod" href="{{ url_for('iranyitopult') }}">Vissza az irányítópultra</a>
+{% endblock %}

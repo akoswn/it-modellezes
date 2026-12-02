@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block cim %}{{ a.cikkszam }}{% endblock %}
+{% block tartalom %}
+<div class="fejlec">
+  <div><h1>{{ a.nev }}</h1>
+    <p class="al" style="margin:0">{{ a.cikkszam }} · {{ a.kategoria_nev }}
+    {% if not a.aktiv %} · <span class="cimke-b b-inaktiv">inaktív</span>{% endif %}</p></div>
+  <div class="muveletek">
+    {% if a.aktiv %}
+    <a class="gomb" href="{{ url_for('mozgas_uj', alkatresz_id=a.id, tipus='BE') }}">Bevételezés</a>
+    <a class="gomb masod" href="{{ url_for('mozgas_uj', alkatresz_id=a.id, tipus='KI') }}">Kiadás</a>
+    {% endif %}
+    <a class="gomb masod" href="{{ url_for('alkatresz_szerkeszt', alkatresz_id=a.id) }}">Szerkesztés</a>
+    {% if g.user.szerepkor == 'admin' %}
+      {% if a.aktiv %}
+      <form method="post" action="{{ url_for('alkatresz_torles', alkatresz_id=a.id) }}" onsubmit="return confirm('Biztosan törli?')">
+        <button class="gomb veszely">Törlés</button></form>
+      {% else %}
+      <form method="post" action="{{ url_for('alkatresz_aktivalas', alkatresz_id=a.id) }}"><button class="gomb masod">Aktiválás</button></form>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+<div class="racs k2">
+  <div class="panel"><h2>Adatok</h2>
+    <dl class="adatok">
+      <dt>Gyártó</dt><dd>{{ a.gyarto or '–' }}</dd>
+      <dt>Beszállító</dt><dd>{{ a.beszallito_nev or '–' }}</dd>
+      <dt>Polchely</dt><dd>{{ a.polchely or '–' }}</dd>
+      <dt>Beszerzési ár</dt><dd>{{ a.beszerzesi_ar|ft }}</dd>
+      <dt>Eladási ár</dt><dd>{{ a.eladasi_ar|ft }}</dd>
+      <dt>Árrés</dt><dd>{{ (a.eladasi_ar - a.beszerzesi_ar)|ft }}{% if a.beszerzesi_ar %} ({{ ((a.eladasi_ar - a.beszerzesi_ar) * 100 / a.beszerzesi_ar)|round|int }}%){% endif %}</dd>
+    </dl>
+  </div>
+  <div class="panel"><h2>Készlet</h2>
+    <dl class="adatok">
+      <dt>Aktuális készlet</dt><dd style="font-size:20px">{{ a.keszlet }} db
+        {% if a.min_keszlet > 0 and a.keszlet <= a.min_keszlet %}<span class="cimke-b b-alacsony">rendelni kell</span>{% endif %}</dd>
+      <dt>Minimális készlet</dt><dd>{{ a.min_keszlet }} db</dd>
+      <dt>Készletérték</dt><dd>{{ (a.keszlet * a.beszerzesi_ar)|ft }}</dd>
+    </dl>
+    <h2 style="margin-top:16px">Kompatibilis járművek</h2>
+    {% if modellek %}
+      {% for m in modellek %}<div>{{ m.marka }} {{ m.modell }} ({{ m.evjarat_tol }}–{{ m.evjarat_ig or '' }}) {{ m.motor or '' }}</div>{% endfor %}
+    {% else %}<p class="ures" style="padding:0">Univerzális / nincs megadva.</p>{% endif %}
+  </div>
+</div>
+<div class="panel"><h2>Készletmozgások</h2>
+  {% if mozgasok %}
+  <table>
+    <tr><th>Dátum</th><th>Típus</th><th class="sz">Változás</th><th class="sz">Új készlet</th><th>Rögzítette</th><th>Megjegyzés</th></tr>
+    {% for m in mozgasok %}
+    <tr><td>{{ m.datum }}</td><td><span class="cimke-b b-{{ m.tipus|lower }}">{{ MOZGAS_TIPUSOK[m.tipus] }}</span></td>
+        <td class="sz">{{ '%+d'|format(m.mennyiseg) }}</td><td class="sz">{{ m.uj_keszlet }}</td>
+        <td>{{ m.felhasznalo_nev }}</td><td>{{ m.megjegyzes or '' }}</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="ures">Még nincs mozgás.</p>{% endif %}
+</div>
+{% endblock %}

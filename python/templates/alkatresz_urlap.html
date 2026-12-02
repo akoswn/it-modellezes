@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block cim %}{{ 'Új alkatrész' if uj else 'Alkatrész szerkesztése' }}{% endblock %}
+{% block tartalom %}
+<h1>{{ 'Új alkatrész felvétele' if uj else 'Alkatrész szerkesztése' }}</h1>
+<p class="al">A *-gal jelölt mezők kitöltése kötelező.</p>
+<form method="post" class="panel">
+  <div class="mezok">
+    <div class="mezo"><label>Cikkszám *</label><input type="text" name="cikkszam" value="{{ adat.cikkszam or '' }}" placeholder="pl. FK-1005"></div>
+    <div class="mezo"><label>Megnevezés *</label><input type="text" name="nev" value="{{ adat.nev or '' }}"></div>
+    <div class="mezo"><label>Kategória *</label>
+      <select name="kategoria_id"><option value="">– válasszon –</option>
+        {% for k in kategoriak %}<option value="{{ k.id }}" {{ 'selected' if adat.kategoria_id|string == k.id|string }}>{{ k.nev }}</option>{% endfor %}
+      </select></div>
+    <div class="mezo"><label>Beszállító</label>
+      <select name="beszallito_id"><option value="">– nincs –</option>
+        {% for b in beszallitok %}<option value="{{ b.id }}" {{ 'selected' if adat.beszallito_id|string == b.id|string }}>{{ b.nev }}</option>{% endfor %}
+      </select></div>
+    <div class="mezo"><label>Gyártó</label><input type="text" name="gyarto" value="{{ adat.gyarto or '' }}"></div>
+    <div class="mezo"><label>Polchely</label><input type="text" name="polchely" value="{{ adat.polchely or '' }}" placeholder="pl. A-01-3"></div>
+  </div>
+  <div class="mezok3">
+    <div class="mezo"><label>Beszerzési ár (Ft) *</label><input type="number" name="beszerzesi_ar" value="{{ adat.beszerzesi_ar if adat.beszerzesi_ar is not none else '' }}"></div>
+    <div class="mezo"><label>Eladási ár (Ft) *</label><input type="number" name="eladasi_ar" value="{{ adat.eladasi_ar if adat.eladasi_ar is not none else '' }}"></div>
+    <div class="mezo"><label>Minimális készlet (db)</label><input type="number" name="min_keszlet" value="{{ adat.get('min_keszlet', 0) if adat.get('min_keszlet') is not none else 0 }}"></div>
+  </div>
+  {% if uj %}
+  <div class="mezok3"><div class="mezo"><label>Nyitókészlet (db)</label><input type="number" name="nyito_keszlet" value="{{ adat.nyito_keszlet or 0 }}"></div></div>
+  {% endif %}
+  <div class="mezo"><label>Kompatibilis járműmodellek</label>
+    <div class="jelolok">
+      {% for m in modellek %}
+      <label><input type="checkbox" name="modellek" value="{{ m.id }}" {{ 'checked' if m.id|string in (adat.modellek or []) }}>
+        {{ m.marka }} {{ m.modell }} ({{ m.evjarat_tol }}–{{ m.evjarat_ig or '' }}) {{ m.motor or '' }}</label>
+      {% endfor %}
+    </div></div>
+  <div class="muveletek">
+    <button class="gomb">Mentés</button>
+    <a class="gomb masod" href="{{ url_for('alkatresz_lista') if uj else url_for('alkatresz_reszlet', alkatresz_id=a.id) }}">Mégse</a>
+  </div>
+</form>
+{% endblock %}

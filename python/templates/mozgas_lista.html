@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block cim %}Mozgásnapló{% endblock %}
+{% block tartalom %}
+<h1>Mozgásnapló</h1>
+<p class="al">Minden készletváltozás visszakövethetően, felhasználóval és időponttal.</p>
+<div class="panel">
+  <form class="sor" method="get">
+    <div><label>Típus</label><select name="tipus"><option value="">Mind</option>
+      {% for kod, nev in MOZGAS_TIPUSOK.items() %}<option value="{{ kod }}" {{ 'selected' if f.tipus == kod }}>{{ nev }}</option>{% endfor %}</select></div>
+    <div><label>Dátumtól</label><input type="date" name="tol" value="{{ f.tol }}"></div>
+    <div><label>Dátumig</label><input type="date" name="ig" value="{{ f.ig }}"></div>
+    <button class="gomb">Szűrés</button>
+  </form>
+</div>
+<div class="panel">
+  {% if sorok %}
+  <table>
+    <tr><th>Dátum</th><th>Cikkszám</th><th>Alkatrész</th><th>Típus</th><th class="sz">Változás</th><th class="sz">Új készlet</th><th>Rögzítette</th><th>Megjegyzés</th></tr>
+    {% for m in sorok %}
+    <tr><td>{{ m.datum }}</td><td><a href="{{ url_for('alkatresz_reszlet', alkatresz_id=m.alkatresz_id) }}">{{ m.cikkszam }}</a></td>
+        <td>{{ m.alkatresz_nev }}</td><td><span class="cimke-b b-{{ m.tipus|lower }}">{{ MOZGAS_TIPUSOK[m.tipus] }}</span></td>
+        <td class="sz">{{ '%+d'|format(m.mennyiseg) }}</td><td class="sz">{{ m.uj_keszlet }}</td>
+        <td>{{ m.felhasznalo_nev }}</td><td>{{ m.megjegyzes or '' }}</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="ures">Nincs a szűrésnek megfelelő mozgás.</p>{% endif %}
+</div>
+{% endblock %}

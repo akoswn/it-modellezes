@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block cim %}Irányítópult{% endblock %}
+{% block tartalom %}
+<h1>Irányítópult</h1>
+<p class="al">A raktár aktuális állapota</p>
+<div class="racs k4" style="margin-bottom:18px">
+  <div class="mutato"><div class="cimke">Aktív cikkek</div><div class="ertek">{{ ossz.tetelek }}</div></div>
+  <div class="mutato"><div class="cimke">Készleten (db)</div><div class="ertek">{{ ossz.darab|szam }}</div></div>
+  <div class="mutato"><div class="cimke">Készletérték (beszerzési áron)</div><div class="ertek">{{ ossz.beszerzesi_ertek|ft }}</div></div>
+  <div class="mutato fig"><div class="cimke">Minimum alatti tételek</div><div class="ertek">{{ ossz.alacsony }}</div></div>
+</div>
+<div class="racs k2">
+  <div class="panel">
+    <div class="fejlec" style="margin-bottom:6px"><h2>Utánrendelendő alkatrészek</h2>
+      <a href="{{ url_for('alkatresz_lista', alacsony=1) }}">Összes →</a></div>
+    {% if alacsony %}
+    <table>
+      <tr><th>Cikkszám</th><th>Megnevezés</th><th class="sz">Készlet / min.</th></tr>
+      {% for a in alacsony %}
+      <tr><td><a href="{{ url_for('alkatresz_reszlet', alkatresz_id=a.id) }}">{{ a.cikkszam }}</a></td>
+          <td>{{ a.nev }}</td><td class="sz"><b>{{ a.keszlet }}</b> / {{ a.min_keszlet }}</td></tr>
+      {% endfor %}
+    </table>
+    {% else %}<p class="ures">Minden tétel a minimum felett van.</p>{% endif %}
+  </div>
+  <div class="panel">
+    <div class="fejlec" style="margin-bottom:6px"><h2>Legutóbbi mozgások</h2>
+      <a href="{{ url_for('mozgas_lista') }}">Napló →</a></div>
+    <table>
+      <tr><th>Dátum</th><th>Alkatrész</th><th>Típus</th><th class="sz">Menny.</th></tr>
+      {% for m in mozgasok %}
+      <tr><td class="nw">{{ m.datum }}</td><td>{{ m.cikkszam }}</td>
+          <td><span class="cimke-b b-{{ m.tipus|lower }}">{{ MOZGAS_TIPUSOK[m.tipus] }}</span></td>
+          <td class="sz">{{ '%+d'|format(m.mennyiseg) }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+<div class="muveletek">
+  <a class="gomb" href="{{ url_for('mozgas_uj', tipus='BE') }}">+ Bevételezés</a>
+  <a class="gomb masod" href="{{ url_for('mozgas_uj', tipus='KI') }}">Kiadás</a>
+  <a class="gomb masod" href="{{ url_for('alkatresz_uj') }}">Új alkatrész</a>
+</div>
+{% endblock %}

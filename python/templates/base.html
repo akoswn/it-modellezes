@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block cim %}{% endblock %} – Autóalkatrész-nyilvántartó</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% set ep = request.endpoint or '' %}
+<div class="keret">
+  <aside class="oldalsav">
+    <div class="logo">Alkatrész<span>Raktár</span></div>
+    <nav>
+      <a href="{{ url_for('iranyitopult') }}" class="{{ 'aktiv' if ep == 'iranyitopult' }}">Irányítópult</a>
+      <a href="{{ url_for('alkatresz_lista') }}" class="{{ 'aktiv' if ep.startswith('alkatresz') }}">Alkatrészek</a>
+      <a href="{{ url_for('mozgas_uj') }}" class="{{ 'aktiv' if ep == 'mozgas_uj' }}">Készletmozgás</a>
+      <a href="{{ url_for('mozgas_lista') }}" class="{{ 'aktiv' if ep == 'mozgas_lista' }}">Mozgásnapló</a>
+      <a href="{{ url_for('beszallito_lista') }}" class="{{ 'aktiv' if ep == 'beszallito_lista' }}">Beszállítók</a>
+      <a href="{{ url_for('torzsadatok') }}" class="{{ 'aktiv' if ep == 'torzsadatok' }}">Kategóriák, modellek</a>
+      <a href="{{ url_for('riport') }}" class="{{ 'aktiv' if ep == 'riport' }}">Riportok</a>
+    </nav>
+    <div class="felhasznalo">
+      <b>{{ g.user.teljes_nev }}</b>
+      {{ 'Adminisztrátor' if g.user.szerepkor == 'admin' else 'Raktáros' }} ·
+      <a href="{{ url_for('logout') }}">Kilépés</a>
+    </div>
+  </aside>
+  <main class="fo">
+    {% with uz = get_flashed_messages(with_categories=true) %}
+      {% for kat, szoveg in uz %}<div class="uzenet {{ kat }}">{{ szoveg }}</div>{% endfor %}
+    {% endwith %}
+    {% block tartalom %}{% endblock %}
+  </main>
+</div>
+</body>
+</html>

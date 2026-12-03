@@ -1,9 +1,9 @@
 # Autóalkatrész-nyilvántartó
 
-IT modellezés és alkalmazásfejlesztés – gyakorlati beadandó.
+IT modellezés és alkalmazásfejlesztés
 Webes alkalmazás egy autószerviz / alkatrész-kereskedés raktárkészletének nyilvántartására.
 
-**Technológia:** Python 3.10+, Flask, SQLite (beépített), Jinja2 sablonok, saját CSS – külső CDN nélkül.
+**Technológia:** Python, Flask, SQLite, Jinja2 sablonok, saját CSS
 
 ## Indítás
 
